@@ -1,0 +1,40 @@
+name: modelname
+base: core24
+version: '0.2.0'
+summary: Parse AI model IDs into vendor, family, version and date
+description: |
+  modelname reads AI model IDs and display names and prints their parts.
+
+    $ modelname claude-opus-4-1-20250805 "Gemini 3.1 Pro Preview"
+    claude-opus-4-1-20250805  anthropic  claude-opus  4.1  date 2025-08-05
+    Gemini 3.1 Pro Preview    google     gemini-pro   3.1  preview
+
+  It handles API IDs (gpt-4.1-mini, meta-llama/llama-3.3-70b-instruct:free)
+  and display names the same way, so old and new Claude, GPT and Gemini
+  names land in the same family and sort correctly.
+
+  Pipe a provider's model list through it, use -json for scripts, or
+  -latest claude-sonnet to pick the newest model in a family.
+
+  No network calls. A list of current model names lives at
+  https://whizi.io/models/
+license: MIT
+website: https://whizi.io/models/
+source-code: https://github.com/BoNour/modelname
+issues: https://github.com/BoNour/modelname/issues
+contact: https://whizi.io
+grade: stable
+confinement: strict
+
+apps:
+  modelname:
+    command: bin/modelname
+
+parts:
+  modelname:
+    plugin: go
+    source: .
+    build-snaps:
+      - go/1.23/stable
+    override-build: |
+      go build -trimpath -ldflags "-s -w -X main.version=${SNAPCRAFT_PROJECT_VERSION}" -o ${SNAPCRAFT_PART_INSTALL}/bin/modelname ./cmd/modelname

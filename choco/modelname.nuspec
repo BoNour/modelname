@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>modelname</id>
+    <version>__VERSION__</version>
+    <title>modelname</title>
+    <authors>Nour</authors>
+    <owners>whizi</owners>
+    <projectUrl>https://whizi.io/models/</projectUrl>
+    <projectSourceUrl>https://github.com/BoNour/modelname</projectSourceUrl>
+    <packageSourceUrl>https://github.com/BoNour/modelname/tree/main/choco</packageSourceUrl>
+    <bugTrackerUrl>https://github.com/BoNour/modelname/issues</bugTrackerUrl>
+    <docsUrl>https://pkg.go.dev/github.com/BoNour/modelname</docsUrl>
+    <licenseUrl>https://github.com/BoNour/modelname/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <tags>ai llm model-id parser cli go openai anthropic gemini</tags>
+    <summary>Parse AI model IDs into vendor, family, version and date.</summary>
+    <description><![CDATA[modelname reads AI model IDs and display names and prints their parts.
+
+```
+> modelname claude-opus-4-1-20250805 "Gemini 3.1 Pro Preview"
+claude-opus-4-1-20250805  anthropic  claude-opus  4.1  date 2025-08-05
+Gemini 3.1 Pro Preview    google     gemini-pro   3.1  preview
+```
+
+It reads API IDs (`gpt-4.1-mini`, `meta-llama/llama-3.3-70b-instruct:free`) and display names the same way, so old and new Claude, GPT and Gemini names land in the same family and sort correctly.
+
+* Pipe a provider's model list through it: `type models.txt | modelname`
+* `-json` prints one JSON object per line
+* `-latest claude-sonnet` prints only the newest model in that family
+
+No network calls. Most of the test cases are names from the [Whizi model list](https://whizi.io/models/).
+]]></description>
+    <releaseNotes>https://github.com/BoNour/modelname/releases/tag/v__VERSION__</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

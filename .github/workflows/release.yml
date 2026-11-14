@@ -1,0 +1,89 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - run: go test ./...
+      - name: Build binaries
+        run: |
+          set -e
+          V="${GITHUB_REF_NAME#v}"
+          case "$GITHUB_REF" in refs/tags/*) ;; *) V="dev";; esac
+          mkdir -p dist
+          for t in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
+            os="${t%/*}"; arch="${t#*/}"; ext=""
+            [ "$os" = windows ] && ext=".exe"
+            dir="modelname_${V}_${os}_${arch}"
+            mkdir -p "build/$dir"
+            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$V" -o "build/$dir/modelname$ext" ./cmd/modelname
+            cp LICENSE README.md "build/$dir/"
+            if [ "$os" = windows ]; then
+              (cd "build/$dir" && zip -q "../../dist/$dir.zip" *)
+            else
+              tar -czf "dist/$dir.tar.gz" -C "build/$dir" .
+            fi
+          done
+          (cd dist && sha256sum * > checksums.txt)
+          ./build/modelname_${V}_linux_amd64/modelname claude-opus-4-1-20250805 "Gemini 3.1 Pro Preview"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "Command-line tool: \`modelname <id>\`. Binaries for Linux, macOS and Windows."
+
+  choco:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack and test
+        shell: pwsh
+        run: |
+          $v = $env:GITHUB_REF_NAME.TrimStart('v')
+          $zip = "modelname_${v}_windows_amd64.zip"
+          $url = "https://github.com/BoNour/modelname/releases/download/$($env:GITHUB_REF_NAME)/$zip"
+          Invoke-WebRequest $url -OutFile $zip
+          $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          (Get-Content choco/modelname.nuspec -Raw).Replace('__VERSION__', $v) | Set-Content choco/modelname.nuspec -Encoding utf8
+          (Get-Content choco/tools/chocolateyinstall.ps1 -Raw).Replace('__URL64__', $url).Replace('__SHA64__', $sha) | Set-Content choco/tools/chocolateyinstall.ps1 -Encoding utf8
+          choco pack choco/modelname.nuspec --outputdirectory out
+          choco install modelname --source "'$PWD\out;https://community.chocolatey.org/api/v2/'" -y --no-progress
+          modelname claude-opus-4-1-20250805
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: out/*.nupkg
+
+  snap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: snap
+      - run: |
+          sudo snap install --dangerous ${{ steps.snap.outputs.snap }}
+          modelname claude-opus-4-1-20250805
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snap
+          path: ${{ steps.snap.outputs.snap }}
