@@ -46,6 +46,7 @@ jobs:
           cp -r packaging/alpine /home/builder/modelname
           chown -R builder /home/builder/modelname
           cd /home/builder/modelname
-          su builder -c "abuild-keygen -a -i -n && abuild verify && abuild -r"
-          apk add --allow-untrusted $(find / -name 'modelname-*.apk' -path '*packages*' 2>/dev/null | head -1)
+          su builder -c "abuild-keygen -a -i -n && abuild verify && REPODEST=/home/builder/packages abuild -r"
+          ls -R /home/builder/packages
+          apk add --allow-untrusted /home/builder/packages/*/x86_64/modelname-0.2.0-r0.apk
           modelname claude-opus-4-1-20250805 "Gemini 3.1 Pro Preview"
