@@ -1,0 +1,32 @@
+# Contributor: Nour <whizi@whizi.io>
+# Maintainer: Nour <whizi@whizi.io>
+pkgname=modelname
+pkgver=0.2.0
+pkgrel=0
+pkgdesc="Parse AI model IDs into vendor, family, version and date"
+url="https://whizi.io/models/"
+arch="all"
+license="MIT"
+makedepends="go"
+source="$pkgname-$pkgver.tar.gz::https://github.com/BoNour/modelname/archive/v$pkgver.tar.gz"
+
+export GOCACHE="${GOCACHE:-"$srcdir/go-cache"}"
+export GOTMPDIR="${GOTMPDIR:-"$srcdir"}"
+export GOMODCACHE="${GOMODCACHE:-"$srcdir/go"}"
+
+build() {
+	go build -v -ldflags "-X main.version=$pkgver" -o modelname ./cmd/modelname
+}
+
+check() {
+	go test ./...
+}
+
+package() {
+	install -Dm755 modelname -t "$pkgdir"/usr/bin/
+	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+sha512sums="
+3e3b8d8cbaee41151f3db03b577f35ef722cd02515a5c1b8f540c0e7f707c50f03767130255e8719e6a26722c22614103b54d3b5050092fc76d202329e99ccb8  modelname-0.2.0.tar.gz
+"

@@ -1,0 +1,51 @@
+name: distro packages
+
+on:
+  push:
+    branches: [main]
+    paths: ['packaging/**', '.github/workflows/distro.yml']
+  workflow_dispatch:
+
+jobs:
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with makepkg
+        run: |
+          set -e
+          pacman -Syu --noconfirm --needed go namcap git
+          useradd -m builder
+          cp -r packaging/aur /home/builder/aur
+          chown -R builder /home/builder/aur
+          cd /home/builder/aur
+          su builder -c "makepkg --printsrcinfo > .SRCINFO && makepkg -f --noconfirm"
+          namcap PKGBUILD || true
+          namcap modelname-*.pkg.tar.zst || true
+          pacman -U --noconfirm modelname-*.pkg.tar.zst
+          modelname claude-opus-4-1-20250805 "Gemini 3.1 Pro Preview"
+          cp .SRCINFO "$GITHUB_WORKSPACE/SRCINFO"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: srcinfo
+          path: SRCINFO
+
+  alpine:
+    runs-on: ubuntu-latest
+    container: alpine:edge
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with abuild
+        run: |
+          set -e
+          apk add --no-cache alpine-sdk go sudo
+          adduser -D builder
+          addgroup builder abuild
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          cp -r packaging/alpine /home/builder/modelname
+          chown -R builder /home/builder/modelname
+          cd /home/builder/modelname
+          su builder -c "abuild-keygen -a -i -n && abuild verify && abuild -r"
+          apk add --allow-untrusted /home/builder/packages/*/*/modelname-*.apk
+          modelname claude-opus-4-1-20250805 "Gemini 3.1 Pro Preview"
