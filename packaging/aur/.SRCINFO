@@ -1,0 +1,14 @@
+pkgbase = modelname
+	pkgdesc = Parse AI model IDs into vendor, family, version and date
+	pkgver = 0.2.0
+	pkgrel = 1
+	url = https://whizi.io/models/
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	makedepends = go
+	depends = glibc
+	source = modelname-0.2.0.tar.gz::https://github.com/BoNour/modelname/archive/v0.2.0.tar.gz
+	sha256sums = c95136957102fd78a1011aaf6946dfced50127d771eae098cbfc2b3b85857bad
+
+pkgname = modelname

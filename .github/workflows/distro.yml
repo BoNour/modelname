@@ -47,5 +47,5 @@ jobs:
           chown -R builder /home/builder/modelname
           cd /home/builder/modelname
           su builder -c "abuild-keygen -a -i -n && abuild verify && abuild -r"
-          apk add --allow-untrusted /home/builder/packages/*/*/modelname-*.apk
+          apk add --allow-untrusted $(find / -name 'modelname-*.apk' -path '*packages*' 2>/dev/null | head -1)
           modelname claude-opus-4-1-20250805 "Gemini 3.1 Pro Preview"
